@@ -70,13 +70,12 @@ class ImageTransform:
         """
         self._check_size(tuple(rect.size), allow_floating_point=self.image_is_svg)
 
-        # Transform the image so the top left of the rect is at (0, 0), then set the size
         clone = self.clone()
         clone.offset = (
-            clone.offset[0] - rect.left / self.scale[0],
-            clone.offset[1] - rect.top / self.scale[1],
+            clone.offset[0] + rect.left / self.scale[1],
+            clone.offset[1] - rect.top / self.scale[0],
         )
-        clone.size = tuple(rect.size)
+        clone.size = tuple(self.size)
         return clone
 
     def transform_vector(self, vector):
