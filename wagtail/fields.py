@@ -28,16 +28,58 @@ class NoFutureDateValidator(BaseValidator):
     Useful for fields that should be in the past or present
     but never in the future.
     """
-
-    message = _("Date cannot be in the future.")
-    code = "future_date"
+    message = _('Date cannot be in the future.')
+    code = 'future_date'
 
     def __init__(self, message=None):
-        super().__init__(limit_value=None, message=message)
+        """Initialize the validator.
+
+        message: optional custom error message.
+        """
+        # BaseValidator expects a limit_value argument; we don't need one, so pass None.
+        super().__init__(None)
+        if message is not None:
+            self.message = message
 
     def __call__(self, value):
-        if value and value > datetime.date.today():
-            raise ValidationError(self.message, code=self.code)
+        """Validate that the given value is not in the future.
+
+        Accepts datetime.date and datetime.datetime values. Ignores None/empty values.
+        Raises ValidationError with self.message and self.code if value is in the future.
+        """
+        # Ignore empty values (Django convention)
+        if value in (None, ''):
+            return
+
+        # Handle datetime values
+        if isinstance(value, datetime.datetime):
+            # Use Django timezone utilities to get current time and handle aware/naive datetimes.
+            from django.utils import timezone
+
+            now = timezone.now()
+
+            # Normalize naive/aware mismatches so they can be compared
+            if timezone.is_naive(value) and timezone.is_aware(now):
+                # Make the value aware in the current timezone
+                value = timezone.make_aware(value, timezone.get_current_timezone())
+            elif timezone.is_aware(value) and timezone.is_naive(now):
+                now = timezone.make_aware(now, timezone.get_current_timezone())
+
+            if value > now:
+                raise ValidationError(self.message, code=self.code)
+
+            return
+
+        # Handle date values (but not datetimes)
+        if isinstance(value, datetime.date):
+            today = datetime.date.today()
+            if value > today:
+                raise ValidationError(self.message, code=self.code)
+
+            return
+
+        # For other types, do nothing (let other validators/type checks handle them)
+        return
 
 
 class RichTextField(models.TextField):
