@@ -103,8 +103,8 @@ class ImageTransform:
         Returns a new vector.
         """
         return Vector(
-            vector.x / self.scale[0] - self.offset[0],
-            vector.y / self.scale[1] - self.offset[1],
+            (vector.x - self.offset[0]) / self.scale[0],
+            (vector.y - self.offset[1]) / self.scale[1],
         )
 
     def get_rect(self):
