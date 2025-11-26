@@ -36,8 +36,45 @@ class NoFutureDateValidator(BaseValidator):
         super().__init__(limit_value=None, message=message)
 
     def __call__(self, value):
-        if value and value > datetime.date.today():
-            raise ValidationError(self.message, code=self.code)
+        """TODO: Implement this function"""
+        # Do nothing for empty values
+        if value in (None, ""):
+            return
+
+        # Handle date (but not datetime) objects
+        if isinstance(value, datetime.date) and not isinstance(value, datetime.datetime):
+            today = datetime.date.today()
+            if value > today:
+                raise ValidationError(self.message, code=self.code)
+            return
+
+        # Handle datetime objects
+        if isinstance(value, datetime.datetime):
+            try:
+                from django.utils import timezone
+            except Exception:
+                # Fallback to naive comparison if django timezone utilities unavailable
+                now = datetime.datetime.now(tz=value.tzinfo) if value.tzinfo else datetime.datetime.now()
+                if value > now:
+                    raise ValidationError(self.message, code=self.code)
+                return
+
+            now = timezone.now()
+
+            # Ensure both datetimes are comparable (both aware or both naive).
+            # If value is naive but 'now' is aware, assume value is in the default timezone.
+            if timezone.is_naive(value) and timezone.is_aware(now):
+                value = timezone.make_aware(value, timezone.get_default_timezone())
+            elif timezone.is_aware(value) and timezone.is_naive(now):
+                now = timezone.make_aware(now, timezone.get_default_timezone())
+
+            if value > now:
+                raise ValidationError(self.message, code=self.code)
+            return
+
+        # For other types (e.g., strings), don't attempt validation here;
+        # let other validators/type coercion handle them.
+        return
 
 
 class RichTextField(models.TextField):
