@@ -73,10 +73,10 @@ class ImageTransform:
         # Transform the image so the top left of the rect is at (0, 0), then set the size
         clone = self.clone()
         clone.offset = (
-            clone.offset[0] - rect.left / self.scale[0],
-            clone.offset[1] - rect.top / self.scale[1],
+            clone.offset[0] - rect.left * self.scale[0],
+            clone.offset[1] - rect.top * self.scale[1],
         )
-        clone.size = tuple(rect.size)
+        clone.size = list(rect.size)
         return clone
 
     def transform_vector(self, vector):
