@@ -70,7 +70,6 @@ class ImageTransform:
         """
         self._check_size(tuple(rect.size), allow_floating_point=self.image_is_svg)
 
-        # Transform the image so the top left of the rect is at (0, 0), then set the size
         clone = self.clone()
         clone.offset = (
             clone.offset[0] - rect.left / self.scale[0],
@@ -103,8 +102,8 @@ class ImageTransform:
         Returns a new vector.
         """
         return Vector(
-            vector.x / self.scale[0] - self.offset[0],
-            vector.y / self.scale[1] - self.offset[1],
+            (vector.x - self.offset[0]) / self.scale[0],
+            (vector.y - self.offset[1]) / self.scale[1],
         )
 
     def get_rect(self):
