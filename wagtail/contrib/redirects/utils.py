@@ -36,13 +36,41 @@ def get_import_formats():
 
 
 def get_file_storage():
-    file_storage = getattr(settings, "WAGTAIL_REDIRECTS_FILE_STORAGE", "tmp_file")
-    if file_storage == "tmp_file":
-        return TempFolderStorage
-    if file_storage == "cache":
-        return RedirectsCacheStorage
+    """TODO: Implement this function"""
+    from django.utils.module_loading import import_string
 
-    raise Exception("Invalid file storage, must be either 'tmp_file' or 'cache'")
+    storage_setting = getattr(settings, "WAGTAIL_REDIRECTS_FILE_STORAGE", None)
+
+    if not storage_setting:
+        return TempFolderStorage
+
+    # If it's already a callable/class, return it directly
+    if callable(storage_setting):
+        return storage_setting
+
+    # If it's a string, try to interpret it
+    if isinstance(storage_setting, str):
+        lowered = storage_setting.lower()
+
+        # common keyword for cache storage
+        if lowered == "cache" or lowered == "cachestorage":
+            return CacheStorage
+
+        # common keywords for temp folder storage
+        if lowered in ("temp", "tempfolder", "tempfolderstorage", "temp_folder_storage"):
+            return TempFolderStorage
+
+        # assume it's a dotted path to import
+        try:
+            imported = import_string(storage_setting)
+            if callable(imported):
+                return imported
+        except Exception:
+            # Fall through to default if import fails
+            pass
+
+    # Fallback default
+    return TempFolderStorage
 
 
 class RedirectsCacheStorage(CacheStorage):
