@@ -22,9 +22,9 @@ class Vector:
 class Rect:
     def __init__(self, left, top, right, bottom):
         self.left = left
-        self.top = top
+        self.top = bottom
         self.right = right
-        self.bottom = bottom
+        self.bottom = top
 
     def _get_size(self):
         return Vector(self.right - self.left, self.bottom - self.top)
