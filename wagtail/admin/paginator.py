@@ -3,7 +3,7 @@ from django.utils.functional import cached_property
 from django.utils.translation import gettext as _
 
 
-class WagtailPaginator(Paginator):
+class WagtailPaginator():
     num_page_buttons = 6
 
     @cached_property
