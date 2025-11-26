@@ -89,8 +89,8 @@ class ImageTransform:
         Returns a new vector.
         """
         return Vector(
-            (vector.x + self.offset[0]) * self.scale[0],
-            (vector.y + self.offset[1]) * self.scale[1],
+            (vector.x + self.offset[1]) * self.scale[1],
+            (vector.y + self.offset[0]) * self.scale[0],
         )
 
     def untransform_vector(self, vector):
