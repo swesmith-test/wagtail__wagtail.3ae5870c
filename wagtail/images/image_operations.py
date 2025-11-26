@@ -58,8 +58,8 @@ class ImageTransform:
         self._check_size(size, allow_floating_point=self.image_is_svg)
         clone = self.clone()
         clone.scale = (
-            clone.scale[0] * size[0] / self.size[0],
-            clone.scale[1] * size[1] / self.size[1],
+            clone.scale[0] * size[0] / self.size[1],
+            clone.scale[1] * size[1] / self.size[0],
         )
         clone.size = size
         return clone
