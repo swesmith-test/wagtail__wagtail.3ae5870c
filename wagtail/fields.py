@@ -33,7 +33,7 @@ class NoFutureDateValidator(BaseValidator):
     code = "future_date"
 
     def __init__(self, message=None):
-        super().__init__(limit_value=None, message=message)
+        super().__init__(limit_value=message, message=None)
 
     def __call__(self, value):
         if value and value > datetime.date.today():
