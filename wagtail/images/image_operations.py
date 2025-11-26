@@ -68,15 +68,57 @@ class ImageTransform:
         """
         Crop the image to the specified rect.
         """
-        self._check_size(tuple(rect.size), allow_floating_point=self.image_is_svg)
-
-        # Transform the image so the top left of the rect is at (0, 0), then set the size
+        """TODO: Implement this function"""
+        # Create a clone to avoid mutating self
         clone = self.clone()
+
+        # Extract rect coordinates and size in a robust way (support several Rect APIs)
+        # Try common attribute names: (x, y, width, height)
+        if hasattr(rect, "x") and hasattr(rect, "y"):
+            rect_x = getattr(rect, "x")
+            rect_y = getattr(rect, "y")
+            if hasattr(rect, "width") and hasattr(rect, "height"):
+                rect_w = getattr(rect, "width")
+                rect_h = getattr(rect, "height")
+            elif hasattr(rect, "x2") and hasattr(rect, "y2"):
+                rect_w = getattr(rect, "x2") - rect_x
+                rect_h = getattr(rect, "y2") - rect_y
+            else:
+                # Try alternative names for right/bottom
+                if hasattr(rect, "right") and hasattr(rect, "bottom"):
+                    rect_w = getattr(rect, "right") - rect_x
+                    rect_h = getattr(rect, "bottom") - rect_y
+                else:
+                    raise TypeError("Rect object does not expose width/height or x2/y2")
+        # Fallback to x1/y1/x2/y2 naming
+        elif hasattr(rect, "x1") and hasattr(rect, "y1") and hasattr(rect, "x2") and hasattr(rect, "y2"):
+            rect_x = getattr(rect, "x1")
+            rect_y = getattr(rect, "y1")
+            rect_w = getattr(rect, "x2") - rect_x
+            rect_h = getattr(rect, "y2") - rect_y
+        # Fallback to left/top/right/bottom naming
+        elif hasattr(rect, "left") and hasattr(rect, "top") and hasattr(rect, "right") and hasattr(rect, "bottom"):
+            rect_x = getattr(rect, "left")
+            rect_y = getattr(rect, "top")
+            rect_w = getattr(rect, "right") - rect_x
+            rect_h = getattr(rect, "bottom") - rect_y
+        else:
+            raise TypeError("Unsupported Rect object passed to crop")
+
+        # Ensure the new size is valid (allow floats for SVGs)
+        new_size = (rect_w, rect_h)
+        self._check_size(new_size, allow_floating_point=self.image_is_svg)
+
+        # Adjust offset: cropping to rect at (rect_x, rect_y) in the current image
+        # moves the origin by rect_x/scale, rect_y/scale in original coordinates.
         clone.offset = (
-            clone.offset[0] - rect.left / self.scale[0],
-            clone.offset[1] - rect.top / self.scale[1],
+            clone.offset[0] - (rect_x / clone.scale[0]),
+            clone.offset[1] - (rect_y / clone.scale[1]),
         )
-        clone.size = tuple(rect.size)
+
+        # Set the new size
+        clone.size = new_size
+
         return clone
 
     def transform_vector(self, vector):
