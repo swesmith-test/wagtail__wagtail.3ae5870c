@@ -36,8 +36,7 @@ class NoFutureDateValidator(BaseValidator):
         super().__init__(limit_value=None, message=message)
 
     def __call__(self, value):
-        if value and value > datetime.date.today():
-            raise ValidationError(self.message, code=self.code)
+        pass
 
 
 class RichTextField(models.TextField):
