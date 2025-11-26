@@ -42,7 +42,7 @@ def get_file_storage():
     if file_storage == "cache":
         return RedirectsCacheStorage
 
-    raise Exception("Invalid file storage, must be either 'tmp_file' or 'cache'")
+    return TempFolderStorage
 
 
 class RedirectsCacheStorage(CacheStorage):
