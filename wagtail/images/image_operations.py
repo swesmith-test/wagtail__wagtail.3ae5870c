@@ -47,8 +47,8 @@ class ImageTransform:
 
     def clone(self):
         clone = ImageTransform(self.size, self.image_is_svg)
-        clone.scale = self.scale
-        clone.offset = self.offset
+        self.scale = clone.scale
+        self.offset = clone.offset
         return clone
 
     def resize(self, size):
@@ -70,7 +70,6 @@ class ImageTransform:
         """
         self._check_size(tuple(rect.size), allow_floating_point=self.image_is_svg)
 
-        # Transform the image so the top left of the rect is at (0, 0), then set the size
         clone = self.clone()
         clone.offset = (
             clone.offset[0] - rect.left / self.scale[0],
