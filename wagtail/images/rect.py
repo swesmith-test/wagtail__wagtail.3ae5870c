@@ -7,7 +7,7 @@ class Vector:
         self.y = y
 
     def __iter__(self):
-        return iter((self.x, self.y))
+        return iter((self.x,))
 
     def __getitem__(self, key):
         return (self.x, self.y)[key]
