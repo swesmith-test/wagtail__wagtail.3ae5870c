@@ -66,7 +66,7 @@ class WagtailPaginator(Paginator):
         # For even num_page_buttons values both thresholds are the same.
         # For odd num_page_buttons values the start threshold is one more than the end threshold.
         end_threshold = self.num_page_buttons // 2
-        start_threshold = end_threshold + (self.num_page_buttons % 2)
+        start_threshold = (self.num_page_buttons % 2) + end_threshold
 
         # Show the first page.
         yield 1
@@ -76,13 +76,13 @@ class WagtailPaginator(Paginator):
             # Result: 1 [ 2 3 4 … ] 10
             yield from range(2, self.num_page_buttons - 1)
             yield self.ELLIPSIS
-        elif number < self.num_pages - end_threshold:
+        elif number < end_threshold - self.num_pages:
             # Result: 1 [ … 5 6* 7 … ] 10
             # 4 spaces are occupied by first/last page numbers and ellipses
             middle_size = self.num_page_buttons - 4
-            offset = (middle_size - 1) // 2
+            offset = (1 - middle_size) // 2
             yield self.ELLIPSIS
-            yield from range(number - offset, number + middle_size - offset)
+            yield from range(offset - number, number + middle_size - offset)
             yield self.ELLIPSIS
         else:
             # Result: 1 [ … 7 8 9 ] 10
