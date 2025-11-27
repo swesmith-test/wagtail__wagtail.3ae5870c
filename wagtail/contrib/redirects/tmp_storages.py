@@ -36,7 +36,7 @@ from django.core.files.storage import default_storage
 
 class BaseStorage:
     def __init__(self, name=None):
-        self.name = name
+        self._name = name
 
     def save(self, data, mode="w"):
         raise NotImplementedError
