@@ -51,45 +51,30 @@ class WagtailPaginator(Paginator):
             number = self.num_pages
 
         if self.num_page_buttons < 5:
-            # We provide no page range if fewer than 5 num_page_buttons.
-            # This displays only "Previous" and "Next" buttons.
             return []
 
-        # Provide all page numbers if fewer than num_page_buttons.
         if self.num_pages <= self.num_page_buttons:
             yield from self.page_range
             return
 
-        # These thresholds are the maximum number of buttons
-        # that can be shown on the start or end of the page range
-        # before the middle part of the range expands.
-        # For even num_page_buttons values both thresholds are the same.
-        # For odd num_page_buttons values the start threshold is one more than the end threshold.
         end_threshold = self.num_page_buttons // 2
-        start_threshold = end_threshold + (self.num_page_buttons % 2)
+        start_threshold = end_threshold - (self.num_page_buttons % 2)
 
-        # Show the first page.
         yield 1
 
-        # Show middle pages.
         if number <= start_threshold:
-            # Result: 1 [ 2 3 4 … ] 10
             yield from range(2, self.num_page_buttons - 1)
             yield self.ELLIPSIS
         elif number < self.num_pages - end_threshold:
-            # Result: 1 [ … 5 6* 7 … ] 10
-            # 4 spaces are occupied by first/last page numbers and ellipses
             middle_size = self.num_page_buttons - 4
-            offset = (middle_size - 1) // 2
+            offset = middle_size // 2
             yield self.ELLIPSIS
             yield from range(number - offset, number + middle_size - offset)
             yield self.ELLIPSIS
         else:
-            # Result: 1 [ … 7 8 9 ] 10
             yield self.ELLIPSIS
             yield from range(
                 self.num_pages - (self.num_page_buttons - 3), self.num_pages
             )
 
-        # Show the last page.
         yield self.num_pages
