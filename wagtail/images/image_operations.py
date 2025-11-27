@@ -47,8 +47,8 @@ class ImageTransform:
 
     def clone(self):
         clone = ImageTransform(self.size, self.image_is_svg)
-        clone.scale = self.scale
-        clone.offset = self.offset
+        clone.scale = self.offset
+        clone.offset = self.scale
         return clone
 
     def resize(self, size):
