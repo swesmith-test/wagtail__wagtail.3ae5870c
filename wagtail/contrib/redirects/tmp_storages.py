@@ -49,26 +49,43 @@ class BaseStorage:
 
 
 class TempFolderStorage(BaseStorage):
-    def open(self, mode="r"):
-        if self.name:
-            return open(self.get_full_path(), mode)
-        else:
-            tmp_file = tempfile.NamedTemporaryFile(delete=False)
-            self.name = tmp_file.name
-            return tmp_file
 
-    def save(self, data, mode="w"):
-        with self.open(mode=mode) as file:
-            file.write(data)
+    def open(self, mode='r'):
+        """Open the underlying temp file and return a file object."""
+        return open(self.get_full_path(), mode)
 
-    def read(self, mode="r"):
-        with self.open(mode=mode) as file:
-            return file.read()
+    def save(self, data, mode='w'):
+        """Save data to a temp file. If no name is set, generate one."""
+        if not self.name:
+            self.name = uuid4().hex
+        full_path = self.get_full_path()
+        # Ensure the directory exists (tempdir normally exists, but be safe)
+        dir_name = os.path.dirname(full_path)
+        if dir_name and not os.path.exists(dir_name):
+            os.makedirs(dir_name)
+        # Write the data to the file using the provided mode
+        with open(full_path, mode) as f:
+            f.write(data)
+
+    def read(self, mode='r'):
+        """Read and return the contents of the temp file."""
+        with open(self.get_full_path(), mode) as f:
+            return f.read()
 
     def remove(self):
-        os.remove(self.get_full_path())
+        """Remove the temp file if it exists."""
+        full_path = self.get_full_path()
+        try:
+            if os.path.exists(full_path):
+                os.remove(full_path)
+        except OSError:
+            # Ignore errors on remove to mimic typical storage remove semantics
+            pass
 
     def get_full_path(self):
+        """Return the full path to the temp file, generating a name if needed."""
+        if not self.name:
+            self.name = uuid4().hex
         return os.path.join(tempfile.gettempdir(), self.name)
 
 
