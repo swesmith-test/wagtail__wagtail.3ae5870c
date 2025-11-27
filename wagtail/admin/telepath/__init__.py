@@ -7,7 +7,10 @@ class WagtailJSContextBase(JSContextBase):
     def base_media(self):
         # Do not include the telepath.js file in the base media, as it is already included
         # globally in admin_base.html.
-        return forms.Media()
+        media = forms.Media()
+        if hasattr(forms.Media, 'empty'):
+            return forms.Media.empty
+        return None
 
 
 class WagtailAdapterRegistry(AdapterRegistry):
